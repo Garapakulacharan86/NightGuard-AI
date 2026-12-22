@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "@future-agi/omega-core": "^1.5.0",
+    "@future-agi/omega-memory": "^1.5.0",
+    "@future-agi/omega-sdk": "^1.5.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  },
+  "name": "night-vision-ai",
+  "version": "1.0.0",
+  "description": "AI-powered autonomous overnight software maintenance platform.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Garapakulacharan86/NightGuard-AI.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Garapakulacharan86/NightGuard-AI/issues"
+  },
+  "homepage": "https://github.com/Garapakulacharan86/NightGuard-AI#readme",
+  "type": "module"
+}

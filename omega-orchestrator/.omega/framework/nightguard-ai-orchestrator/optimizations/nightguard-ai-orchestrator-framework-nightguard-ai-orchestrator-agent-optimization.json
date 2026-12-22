@@ -1,0 +1,38 @@
+{
+  "candidates": [
+    {
+      "description": "Baseline candidate generated from a code-first Omega agent.",
+      "id": "nightguard-ai-orchestrator-baseline",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "agentId": "nightguard-ai-orchestrator",
+            "bundleId": "nightguard-ai-orchestrator-framework",
+            "role": "baseline"
+          }
+        }
+      },
+      "spec": "../agents/nightguard-ai-orchestrator.json"
+    }
+  ],
+  "constraints": {
+    "maxFailedScenarios": 0,
+    "maxFailedSuites": 0,
+    "minImprovement": 0,
+    "minScore": 1,
+    "requireAllPassed": true
+  },
+  "evalSuites": [
+    "../evals/nightguard-ai-orchestrator-framework-nightguard-ai-orchestrator-agent-eval.json"
+  ],
+  "id": "nightguard-ai-orchestrator-framework-nightguard-ai-orchestrator-agent-optimization",
+  "metadata": {
+    "omega": {
+      "framework": {
+        "agentId": "nightguard-ai-orchestrator",
+        "bundleId": "nightguard-ai-orchestrator-framework",
+        "optimizer": "agent"
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "agents": [
+    "../agents/nightguard-ai-orchestrator.json"
+  ],
+  "candidates": [
+    {
+      "agents": [
+        "../agents/nightguard-ai-orchestrator.json"
+      ],
+      "description": "Baseline candidate generated from a code-first Omega workflow.",
+      "id": "nightguard-ai-orchestrator-workflow-baseline",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "nightguard-ai-orchestrator-framework",
+            "role": "baseline",
+            "workflowId": "nightguard-ai-orchestrator-workflow"
+          }
+        }
+      },
+      "workflow": "../workflows/nightguard-ai-orchestrator-workflow.json"
+    }
+  ],
+  "constraints": {
+    "maxFailedSuites": 0,
+    "minImprovement": 0,
+    "minScore": 1,
+    "requireAllPassed": true
+  },
+  "id": "nightguard-ai-orchestrator-framework-nightguard-ai-orchestrator-workflow-workflow-optimization",
+  "metadata": {
+    "omega": {
+      "framework": {
+        "bundleId": "nightguard-ai-orchestrator-framework",
+        "optimizer": "workflow",
+        "workflowId": "nightguard-ai-orchestrator-workflow"
+      }
+    }
+  },
+  "workflowEvalSuites": [
+    "../workflow-evals/nightguard-ai-orchestrator-framework-nightguard-ai-orchestrator-workflow-workflow-eval.json"
+  ]
+}
