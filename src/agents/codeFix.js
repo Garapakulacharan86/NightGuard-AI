@@ -1,6 +1,7 @@
+
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { generateWithTirion } from "./tirionWorker.js";
 
@@ -9,6 +10,49 @@ const API_URL =
 
 const sleep = ms =>
   new Promise(resolve => setTimeout(resolve, ms));
+
+function validateJavaScriptSyntax(sourceCode, filename) {
+  const result = spawnSync(
+    process.execPath,
+    ["--check", "-"],
+    {
+      input: sourceCode,
+      encoding: "utf8",
+      timeout: 10000,
+      windowsHide: true
+    }
+  );
+
+  if (result.error || result.status !== 0) {
+    throw new Error(
+      `Syntax validation failed for ${filename}: ${
+        result.error?.message || result.stderr
+      }`
+    );
+  }
+}
+
+function cleanGeneratedCode(text) {
+  let cleanText = text.trim();
+
+  if (cleanText.startsWith("```")) {
+    cleanText = cleanText.slice(3).trimStart();
+
+    if (cleanText.startsWith("javascript")) {
+      cleanText = cleanText.slice(10);
+    } else if (cleanText.startsWith("js")) {
+      cleanText = cleanText.slice(2);
+    }
+
+    cleanText = cleanText.trimStart();
+
+    if (cleanText.endsWith("```")) {
+      cleanText = cleanText.slice(0, -3);
+    }
+  }
+
+  return cleanText.trim();
+}
 
 async function generateCode(apiKey, prompt) {
   let response;
@@ -58,10 +102,7 @@ async function generateCode(apiKey, prompt) {
     throw new Error("Gemini returned empty corrected code.");
   }
 
-  return text
-    .replace(/^```(?:javascript|js)?\s*/i, "")
-    .replace(/\s*```$/i, "")
-    .trim();
+  return cleanGeneratedCode(text);
 }
 
 export async function runCodeFix(detectiveReport) {
@@ -80,10 +121,14 @@ export async function runCodeFix(detectiveReport) {
   const proposals = [];
 
   for (const [file, findings] of grouped) {
-    const sourcePath = path.resolve("sample-repo", file);
-    const sampleRoot = path.resolve("sample-repo") + path.sep;
+    const sampleDirectory = path.resolve("sample-repo");
+    const sourcePath = path.resolve(sampleDirectory, file);
+    const sampleRoot = sampleDirectory + path.sep;
 
-    if (!sourcePath.startsWith(sampleRoot) || !fs.existsSync(sourcePath)) {
+    if (
+      !sourcePath.startsWith(sampleRoot) ||
+      !fs.existsSync(sourcePath)
+    ) {
       throw new Error(`Unsafe or missing source file: ${file}`);
     }
 
@@ -115,7 +160,7 @@ export async function runCodeFix(detectiveReport) {
         originalCode
       });
 
-      new vm.Script(cleanCode, { filename: file });
+      validateJavaScriptSyntax(cleanCode, file);
 
       console.log(`[CodeFix AI] Tirion proposal validated for ${file}.`);
     } catch (tirionError) {
@@ -158,7 +203,7 @@ Requirements:
 `;
 
       cleanCode = await generateCode(apiKey, prompt);
-      new vm.Script(cleanCode, { filename: file });
+      validateJavaScriptSyntax(cleanCode, file);
       worker = "Gemini fallback";
     }
 

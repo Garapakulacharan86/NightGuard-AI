@@ -1,9 +1,32 @@
-﻿import { spawn } from "node:child_process";
+﻿
+import { spawn } from "node:child_process";
 import path from "node:path";
 
 const TIRION_EXE =
   process.env.TIRION_EXE ||
   "C:\\Users\\KAVYA\\AppData\\Local\\Programs\\tirion\\tirion.exe";
+
+function cleanGeneratedCode(generatedCode) {
+  let cleanCode = generatedCode.trim();
+
+  if (cleanCode.startsWith("```")) {
+    cleanCode = cleanCode.slice(3).trimStart();
+
+    if (cleanCode.startsWith("javascript")) {
+      cleanCode = cleanCode.slice(10);
+    } else if (cleanCode.startsWith("js")) {
+      cleanCode = cleanCode.slice(2);
+    }
+
+    cleanCode = cleanCode.trimStart();
+
+    if (cleanCode.endsWith("```")) {
+      cleanCode = cleanCode.slice(0, -3);
+    }
+  }
+
+  return cleanCode.trim();
+}
 
 export function generateWithTirion({
   file,
@@ -129,14 +152,14 @@ Requirements:
           result.outcome?.final_text ??
           result.result?.final_text;
 
-        if (typeof generatedCode !== "string" || !generatedCode.trim()) {
+        if (
+          typeof generatedCode !== "string" ||
+          !generatedCode.trim()
+        ) {
           throw new Error("Tirion returned empty source code.");
         }
 
-        const cleanCode = generatedCode
-          .replace(/^```(?:javascript|js)?\s*/i, "")
-          .replace(/\s*```$/i, "")
-          .trim();
+        const cleanCode = cleanGeneratedCode(generatedCode);
 
         finish(resolve, cleanCode);
       } catch (error) {

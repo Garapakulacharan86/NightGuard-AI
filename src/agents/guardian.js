@@ -1,7 +1,28 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
+import { spawnSync } from "node:child_process";
+
+function validateJavaScriptSyntax(sourceCode, filename) {
+  const result = spawnSync(
+    process.execPath,
+    ["--check", "-"],
+    {
+      input: sourceCode,
+      encoding: "utf8",
+      timeout: 10000,
+      windowsHide: true
+    }
+  );
+
+  if (result.error || result.status !== 0) {
+    throw new Error(
+      `Syntax validation failed for ${filename}: ${
+        result.error?.message || result.stderr
+      }`
+    );
+  }
+}
 
 export function runGuardian(codeFixReport) {
   console.log("[Guardian AI] Testing proposed code...");
@@ -26,9 +47,9 @@ export function runGuardian(codeFixReport) {
     } else {
       const sourceCode = fs.readFileSync(proposalPath, "utf8");
 
-      // Check JavaScript syntax without executing the proposal.
+      // Check syntax without executing AI-generated code.
       try {
-        new vm.Script(sourceCode, { filename: proposal.file });
+        validateJavaScriptSyntax(sourceCode, proposal.file);
 
         tests.push({
           test: "JavaScript syntax check",
@@ -43,97 +64,14 @@ export function runGuardian(codeFixReport) {
         });
       }
 
-      // Run functional checks in a limited VM context.
-      // Node VM is not a security boundary for untrusted code.
-      if (issues.length === 0) {
-        try {
-          const script = new vm.Script(
-            sourceCode +
-              "\n; typeof calculateTotal === 'function' ? calculateTotal : null",
-            { filename: proposal.file }
-          );
-
-          const sandbox = {
-            console: { log: () => {} }
-          };
-
-          const calculateTotal = script.runInNewContext(sandbox, {
-            timeout: 1000
-          });
-
-          if (typeof calculateTotal !== "function") {
-            throw new Error("calculateTotal function was not found.");
-          }
-
-          // Test normal calculation.
-          const normalResult = calculateTotal(100, 2);
-
-          if (normalResult !== 200) {
-            throw new Error("Normal calculation test failed.");
-          }
-
-          tests.push({
-            test: "Normal calculation",
-            passed: true
-          });
-
-          // Test zero quantity.
-          const zeroResult = calculateTotal(100, 0);
-
-          if (zeroResult !== 0) {
-            throw new Error("Zero quantity test failed.");
-          }
-
-          tests.push({
-            test: "Zero quantity validation",
-            passed: true
-          });
-
-          // Test invalid inputs.
-          for (const [price, quantity] of [
-            [100, -2],
-            [-100, 2],
-            ["100", 2],
-            [100, "2"],
-            [NaN, 2],
-            [Infinity, 2],
-            [100, Infinity]
-          ]) {
-            let rejected = false;
-
-            try {
-              calculateTotal(price, quantity);
-            } catch {
-              rejected = true;
-            }
-
-            if (!rejected) {
-              throw new Error(
-                `Invalid input was not rejected: ${price}, ${quantity}`
-              );
-            }
-          }
-
-          tests.push({
-            test: "Invalid input validation",
-            passed: true
-          });
-
-          console.log(
-            `[Guardian AI] Tests passed for ${proposal.file}.`
-          );
-        } catch (error) {
-          issues.push(`Functional test failed: ${error.message}`);
-
-          tests.push({
-            test: "Functional tests",
-            passed: false
-          });
-        }
-      }
+      // Functional execution of untrusted proposals is intentionally disabled.
+      tests.push({
+        test: "Functional execution",
+        passed: false,
+        reason: "Disabled: AI-generated code must not execute inside the main application process."
+      });
     }
 
-    // Record the result for this proposal.
     results.push({
       file: proposal.file,
       issue: proposal.issue,
@@ -152,8 +90,8 @@ export function runGuardian(codeFixReport) {
     agent: "Guardian AI",
     checkedAt: new Date().toISOString(),
     proposalsChecked: results.length,
-    passed: results.filter((item) => item.checksPassed).length,
-    failed: results.filter((item) => !item.checksPassed).length,
+    passed: results.filter(item => item.checksPassed).length,
+    failed: results.filter(item => !item.checksPassed).length,
     results
   };
 
