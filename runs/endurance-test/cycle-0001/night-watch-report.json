@@ -1,0 +1,17 @@
+{
+  "agent": "Night Watch",
+  "scannedAt": "2026-12-23T13:02:32.847Z",
+  "filesScanned": 1,
+  "findings": [
+    {
+      "file": "app.js",
+      "issue": "Unfinished TODO task detected",
+      "severity": "low"
+    },
+    {
+      "file": "app.js",
+      "issue": "Potential bug marker detected",
+      "severity": "high"
+    }
+  ]
+}

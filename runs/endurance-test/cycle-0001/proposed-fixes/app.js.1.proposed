@@ -1,0 +1,16 @@
+function calculateTotal(price, quantity) {
+  if (
+    typeof price !== "number" ||
+    !Number.isFinite(price) ||
+    price < 0 ||
+    typeof quantity !== "number" ||
+    !Number.isFinite(quantity) ||
+    quantity < 0
+  ) {
+    throw new Error("Price and quantity must be finite non-negative numbers");
+  }
+
+  return price * quantity;
+}
+
+console.log(calculateTotal(100, 2));

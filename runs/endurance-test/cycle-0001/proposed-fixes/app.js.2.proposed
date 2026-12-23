@@ -1,0 +1,18 @@
+function calculateTotal(price, quantity) {
+  if (
+    typeof price !== 'number' ||
+    !Number.isFinite(price) ||
+    typeof quantity !== 'number' ||
+    !Number.isFinite(quantity)
+  ) {
+    throw new Error('Inputs must be valid numbers');
+  }
+
+  if (price < 0 || quantity < 0) {
+    throw new Error('Inputs must be non-negative');
+  }
+
+  return price * quantity;
+}
+
+console.log(calculateTotal(100, 2));

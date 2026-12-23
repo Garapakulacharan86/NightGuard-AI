@@ -1,0 +1,3 @@
+{"timestamp":"2026-12-23T13:02:32.845Z","event":"test_started","startedAt":"2026-12-23T13:02:32.844Z","plannedStopAt":"2026-12-23T18:00:00.000Z","baselineHash":"aaa5ec4bb9716ca1c971b1ea5e81a28c4b1e5bb33f6a17641f887bf6a7799afc"}
+{"timestamp":"2026-12-23T13:02:52.593Z","event":"cycle_completed","cycle":1,"durationMs":19747,"guardianPassed":1,"guardianFailed":0,"sourceHashUnchanged":true}
+{"timestamp":"2026-12-23T13:03:52.638Z","event":"test_finished","startedAt":"2026-12-23T13:02:32.844Z","finishedAt":"2026-12-23T13:03:52.626Z","plannedStopAt":"2026-12-23T18:00:00.000Z","cyclesAttempted":1,"stoppedByUser":true,"originalSourceHash":"aaa5ec4bb9716ca1c971b1ea5e81a28c4b1e5bb33f6a17641f887bf6a7799afc","originalSourceUnchanged":true}

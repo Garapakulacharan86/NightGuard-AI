@@ -1,0 +1,36 @@
+{
+  "agent": "Guardian AI",
+  "checkedAt": "2026-12-23T13:02:52.581Z",
+  "proposalsChecked": 1,
+  "passed": 1,
+  "failed": 0,
+  "results": [
+    {
+      "file": "app.js",
+      "issue": "Unfinished TODO task detected; Potential bug marker detected",
+      "proposedCodeFile": "C:\\NightGuard\\NightGuard-AI\\runs\\proposed-fixes\\app.js.1.proposed",
+      "tests": [
+        {
+          "test": "JavaScript syntax check",
+          "passed": true
+        },
+        {
+          "test": "Normal calculation",
+          "passed": true
+        },
+        {
+          "test": "Zero quantity validation",
+          "passed": true
+        },
+        {
+          "test": "Invalid input validation",
+          "passed": true
+        }
+      ],
+      "checksPassed": true,
+      "issues": [],
+      "status": "ready_for_review",
+      "approvalStatus": "pending_approval"
+    }
+  ]
+}
