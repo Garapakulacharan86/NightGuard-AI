@@ -1,3 +1,4 @@
+```javascript
 import { runGuardian } from "./src/agents/guardian.js";
 import { runCodeFix } from "./src/agents/codeFix.js";
 import { runDetective } from "./src/agents/detective.js";
@@ -8,6 +9,10 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const app = express();
+
+// Disable Express version disclosure
+app.disable("x-powered-by");
+
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
@@ -23,6 +28,7 @@ app.get("/", (req, res) => {
 app.get("/health", (req, res) => {
   res.json({ status: "healthy" });
 });
+
 app.get("/api/scan", (req, res) => {
   try {
     const report = runNightWatch();
@@ -31,10 +37,11 @@ app.get("/api/scan", (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
 app.get("/api/analyze", async (req, res) => {
   try {
     const scanReport = runNightWatch();
-   const analysisReport = await runDetective(scanReport);
+    const analysisReport = await runDetective(scanReport);
 
     res.json({
       status: "success",
@@ -45,6 +52,7 @@ app.get("/api/analyze", async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
 app.get("/api/fix-proposals", async (req, res) => {
   try {
     const scanReport = runNightWatch();
@@ -61,6 +69,7 @@ app.get("/api/fix-proposals", async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
 app.get("/api/guardian", async (req, res) => {
   try {
     const scanReport = runNightWatch();
@@ -79,6 +88,8 @@ app.get("/api/guardian", async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
 app.listen(PORT, () => {
-  console.log(`NightGuard AI running at http://localhost:${PORT}`);
+  console.log("NightGuard AI running at http://localhost:" + PORT);
 });
+```
